@@ -1,0 +1,36 @@
+@launched	0	{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}
+@line	11	{"depth":0}
+@line	12	{"depth":0,"variables":{"robot":"{ Name = \"Robbie\" Steps = 0 }"}}
+@line	14	{"depth":0,"variables":{"turns":"[]"}}
+@line	15	{"depth":0}
+@line	6	{"depth":1,"variables":{"robot":"{ Name = \"Robbie\" Steps = 0 }","distance":"2"}}
+@line	7	{"depth":1}
+program_started	0
+move	7
+@line	6	{"depth":1}
+@line	7	{"depth":1}
+move	7
+@line	6	{"depth":1}
+@line	9	{"depth":1}
+@line	16	{"depth":0,"variables":{"robot":"{ Name = \"Robbie\" Steps = 2 }"}}
+turn_left	16
+@line	17	{"depth":0}
+@line	14	{"depth":0,"variables":{"turns":"[\"left\"]"}}
+@line	15	{"depth":0}
+@line	6	{"depth":1,"variables":{"robot":"{ Name = \"Robbie\" Steps = 2 }","distance":"2"}}
+@line	7	{"depth":1}
+move	7
+@line	6	{"depth":1}
+@line	7	{"depth":1}
+move	7
+@line	6	{"depth":1}
+@line	9	{"depth":1}
+@line	16	{"depth":0,"variables":{"robot":"{ Name = \"Robbie\" Steps = 4 }"}}
+turn_left	16
+@line	17	{"depth":0}
+@line	14	{"depth":0,"variables":{"turns":"[\"left\"; \"left\"]"}}
+@line	19	{"depth":0}
+@line	19	{"depth":1,"variables":{"n":"1"}}
+@line	19	{"depth":1,"variables":{"n":"2"}}
+@line	20	{"depth":0,"variables":{"doubled":"[2; 4]"}}
+@line	21	{"depth":0,"variables":{"total":"6"}}

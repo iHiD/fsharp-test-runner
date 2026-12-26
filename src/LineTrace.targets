@@ -1,0 +1,20 @@
+<Project>
+  <!-- bin/run-program.sh has MSBuild import this file into the student's project. It adds the runtime
+       library as a reference, and rewrites the compiled assembly straight after the compiler has run. -->
+  <ItemGroup>
+    <Reference Include="LineTrace.Runtime" HintPath="$(MSBuildThisFileDirectory)LineTrace.Runtime.dll" />
+  </ItemGroup>
+  <!-- The stamp file is newer than the assembly once the assembly is rewritten, so a build that
+       doesn't compile doesn't start the rewriter either. -->
+  <Target Name="LineTraceRewrite" AfterTargets="CoreCompile" Inputs="@(IntermediateAssembly)" Outputs="$(IntermediateOutputPath)line-trace.stamp">
+    <ItemGroup>
+      <LineTraceReferenceFolder Include="@(ReferencePath->'%(RootDir)%(Directory)')" />
+    </ItemGroup>
+    <!-- Only the project's last source file is traced. In F# that is the file the program starts in. -->
+    <PropertyGroup>
+      <LineTraceFile>%(Compile.FullPath)</LineTraceFile>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)LineTrace.Rewriter.dll&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(MSBuildThisFileDirectory)LineTrace.Runtime.dll&quot; &quot;$(LineTraceFile)&quot; @(LineTraceReferenceFolder->Distinct()->'&quot;%(Identity)&quot;', ' ')" />
+    <Touch Files="$(IntermediateOutputPath)line-trace.stamp" AlwaysCreate="true" />
+  </Target>
+</Project>

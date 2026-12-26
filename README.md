@@ -34,7 +34,32 @@ The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the pipes' paths, and t
 The program's output and exit code are its own.
 If the program doesn't build, the compiler's errors go to standard error.
 
-`./bin/run-program-tests.sh` runs the program in `program-tests/` with a stand-in for the caller, and `./bin/run-tests-in-docker.sh` runs it in the image.
+Before the build, the script sends the caller one event on the calls pipe, `@launched`, with the features this runner has.
+An event is one line: `@`, a type, a tab, a line number of the student's file, a tab and a JSON object.
+An event gets no reply.
+
+### Reporting each line (`executed_lines`)
+
+While the program runs, it sends the caller a `@line` event before each line of the student's file.
+The file is the last source file in the project, which is the file an F# program starts in.
+
+```
+@line	12	{"depth":1,"variables":{"count":"1"}}
+```
+
+- `depth` is the number of the student's functions and closures that are running.
+- `variables` holds the values changed since the last line of the same function call, each as text of at most 100 characters.
+  The key is left out when nothing changed.
+- When a function ends, a `@variables` event carries what its last line changed.
+- After 10,000 line events the program sends `@lines_stopped` and carries on without reporting.
+
+.NET has no hook that reports each line, so the compiled program is rewritten before it runs.
+`src/LineTrace.targets` adds a step to the build, straight after the compiler.
+In that step, `src/LineTrace.Rewriter` opens the compiled program and its debug information with Mono.Cecil, and inserts a call at each place where a line of the student's file begins.
+The calls go to `src/LineTrace.Runtime`, a small library that the build adds to the program, which keeps track of the variables and writes the events.
+The image holds both, built, in `/opt/test-runner/line-trace`.
+
+`./bin/run-program-tests.sh` runs each program in `program-tests/` with a stand-in for the caller, and `./bin/run-tests-in-docker.sh` runs it in the image.
 
 ### Scripts
 

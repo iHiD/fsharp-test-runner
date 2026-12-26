@@ -41,8 +41,19 @@ project_name=$(basename "${project_file}" .fsproj)
 # The build is a debug build, so that a stack trace gives the line numbers of the program's files.
 # The packages come from the folder that the image fills, because a run has no network.
 # MSBuild keeps no worker process alive afterwards, so nothing is left running once the program ends.
+
+# This file has MSBuild rewrite the compiled program, so that the program tells the caller each
+# line it runs (see src/LineTrace.targets).
+line_trace="$(dirname "$(realpath "$0")")/../line-trace/LineTrace.targets"
+
+# The caller learns what this runner can do before the build starts.
+if [ -n "${INTEROP_CALLS}" ]; then
+    printf '@launched\t0\t{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}\n' > "${INTEROP_CALLS}"
+fi
+
 build_output=$(dotnet msbuild "${project_file}" \
     -restore \
+    -property:CustomAfterMicrosoftCommonTargets="${line_trace}" \
     -property:RestoreSources=/root/.nuget/packages/ \
     -property:ArtifactsPath="${build_dir}" \
     -property:Configuration=debug \

@@ -3,7 +3,7 @@
 # Synopsis:
 # Test bin/run-program.sh by running each program in program-tests/ with a stand-in for the caller.
 # The stand-in makes the two named pipes, answers every call with "ok" and a value of "true",
-# and keeps each line it receives.
+# and keeps each line it receives, which includes the runner's events.
 
 # Output:
 # Outputs the diff of the expected calls and output against the actual ones.
@@ -26,7 +26,11 @@ for test_dir in program-tests/*; do
     exec 3<>"${INTEROP_CALLS}" 4<>"${INTEROP_REPLIES}"
     while IFS= read -r call <&3; do
         printf '%s\n' "${call}" >> "${work_dir}/calls.txt"
-        printf 'ok\ttrue\n' >&4
+        # A line that starts with "@" is an event from the runner, which gets no reply.
+        case "${call}" in
+            @*) ;;
+            *) printf 'ok\ttrue\n' >&4 ;;
+        esac
     done &
     caller=$!
 

@@ -23,9 +23,15 @@ if [ "$#" -lt 1 ]; then
 fi
 
 input_dir=$(realpath "${1%/}")
-build_dir="${input_dir}/.run-program"
 
-project_file=$(find "${input_dir}" -maxdepth 1 -name '*.fsproj' | head -n 1)
+# The program is built and run in a copy of the folder, so that the caller's folder is only read.
+# The copy keeps each file's time, and the build's files stay in it. So when the caller runs an
+# unchanged program again, MSBuild finds it up to date and doesn't compile it again.
+work_dir="${TMPDIR:-/tmp}/run-program-$(printf '%s' "${input_dir}" | cksum | cut -d ' ' -f 1)"
+build_dir="${work_dir}/.run-program"
+mkdir -p "${work_dir}" && cp -Rp "${input_dir}/." "${work_dir}/" || exit 1
+
+project_file=$(find "${work_dir}" -maxdepth 1 -name '*.fsproj' | head -n 1)
 if [ -z "${project_file}" ]; then
     echo "No .fsproj file found in ${input_dir}" >&2
     exit 1
@@ -33,8 +39,8 @@ fi
 project_name=$(basename "${project_file}" .fsproj)
 
 # The build is a debug build, so that a stack trace gives the line numbers of the program's files.
-# It keeps its files in one folder, so a second run of an unchanged program doesn't compile again.
 # The packages come from the folder that the image fills, because a run has no network.
+# MSBuild keeps no worker process alive afterwards, so nothing is left running once the program ends.
 build_output=$(dotnet msbuild "${project_file}" \
     -restore \
     -property:RestoreSources=/root/.nuget/packages/ \
@@ -48,9 +54,10 @@ build_exit_code=$?
 
 if [ "${build_exit_code}" -ne 0 ]; then
     # The compiler joins the lines of a long message with a control character, which becomes a space here.
-    printf '%s\n' "${build_output}" | tr '\035' ' ' >&2
+    # Its messages name the files in the copy, and the caller knows them by their own paths.
+    printf '%s\n' "${build_output}" | tr '\035' ' ' | sed "s|${work_dir}/|${input_dir}/|g" >&2
     exit "${build_exit_code}"
 fi
 
-cd "${input_dir}" || exit 1
+cd "${work_dir}" || exit 1
 exec dotnet "${build_dir}/bin/${project_name}/debug/${project_name}.dll"

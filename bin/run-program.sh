@@ -47,7 +47,8 @@ build_output=$(dotnet msbuild "${project_file}" \
 build_exit_code=$?
 
 if [ "${build_exit_code}" -ne 0 ]; then
-    printf '%s\n' "${build_output}" >&2
+    # The compiler joins the lines of a long message with a control character, which becomes a space here.
+    printf '%s\n' "${build_output}" | tr '\035' ' ' >&2
     exit "${build_exit_code}"
 fi
 

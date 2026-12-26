@@ -24,6 +24,17 @@ To run a solution's tests using a Docker container, follow these steps:
    1. Run all the tests.
    1. Once the script has completed, the test results will be written to `<output-directory>/results.json`.
 
+## Running a program
+
+`./bin/run-program.sh <input-directory>` builds the F# program in `<input-directory>` and runs it once.
+The folder holds a project file and the program's source files.
+The script is for a caller on the other end of two named pipes.
+The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the pipes' paths, and the program's library sends each call on the first pipe and reads the reply from the second.
+The program's output and exit code are its own.
+If the program doesn't build, the compiler's errors go to standard error.
+
+`./bin/run-program-tests.sh` runs the program in `program-tests/` with a stand-in for the caller, and `./bin/run-tests-in-docker.sh` runs it in the image.
+
 ### Scripts
 
 The scripts in this repository are written in PowerShell. As PowerShell is cross-platform nowadays, you can also install it on [Linux](https://docs.microsoft.com/en-us/powershell/scripting/install/installing-powershell-core-on-linux?view=powershell-6) and [macOS](https://docs.microsoft.com/en-us/powershell/scripting/install/installing-powershell-core-on-macos?view=powershell-6).

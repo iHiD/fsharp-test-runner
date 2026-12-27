@@ -1,11 +1,11 @@
-@launched	0	{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}
-@line	3	{"depth":0}
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
+@line_started	3
 program_started	0
 move	3
-@line	4	{"depth":0}
+@line_started	4
 turn_left	4
-@line	6	{"depth":0}
+@line_started	6
 can_move	6
-@line	7	{"depth":0}
+@line_started	7
 move	7
-@line	9	{"depth":0}
+@line_started	9

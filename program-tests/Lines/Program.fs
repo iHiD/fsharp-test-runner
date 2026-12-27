@@ -18,4 +18,5 @@ while robot.Steps < 3 do
 
 let doubled = [ 1; 2 ] |> List.map (fun n -> n * 2)
 let total = List.sum doubled
+let label = "tab\there"
 printfn "%s took %d steps and %d turns, and the total is %d" robot.Name robot.Steps turns.Count total

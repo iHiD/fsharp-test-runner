@@ -13,8 +13,8 @@
 # Output:
 # The program's own output and exit code.
 # The script and the program also send events to the caller on the calls pipe. The first is
-# "launched", which lists the runner's features. The program then sends "line" before each line
-# of the student's file that it runs.
+# "launched", which lists the runner's features. The program then sends "line_started" before each
+# line of the student's file that it runs, and "variable_changed" for each variable a line changed.
 
 # Example:
 # ./bin/run-program.sh path/to/program/folder/
@@ -37,7 +37,7 @@ fi
 
 # The caller learns what this runner can do before the program starts.
 if [ -n "${INTEROP_CALLS}" ]; then
-    printf '@launched\t0\t{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}\n' > "${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
 fi
 
 cd "${input_dir}" || exit 1

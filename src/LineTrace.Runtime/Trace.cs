@@ -1,12 +1,10 @@
 using System.Runtime.CompilerServices;
-using System.Text;
 
 namespace LineTrace;
 
 public sealed class Frame
 {
     internal Frame? Parent;
-    internal int Depth;
     internal int Line;
     internal bool Muted;
     internal readonly Dictionary<string, (object? Value, string Text)> Seen = new();
@@ -14,8 +12,9 @@ public sealed class Frame
 }
 
 // The rewriter inserts calls to these methods into the student's compiled code.
-// Each line is written to the caller's pipe as it starts, with the variables changed
-// since the last line of the same method call.
+// Each event is one line of tab-separated fields on the caller's pipe: "@line_started" and the line
+// when a line is about to run, and "@variable_changed", the line, the name and the value for each
+// variable that a line changed.
 public static class Trace
 {
     const int LineLimit = 10_000;
@@ -36,8 +35,7 @@ public static class Trace
     public static Frame Enter()
     {
         if (Off) return Unused;
-        var parent = current;
-        return new Frame { Parent = parent, Depth = parent is null ? 0 : parent.Depth + 1, Muted = Formatting };
+        return new Frame { Parent = current, Muted = Formatting };
     }
 
     // A `seq { }` or `task { }` block runs as many calls to one object's MoveNext.
@@ -81,12 +79,16 @@ public static class Trace
             if (++lines > LineLimit)
             {
                 Off = true;
-                Out!.WriteLine($"@lines_stopped\t{line}");
+                Write("@lines_stopped", line.ToString());
                 return;
             }
+            // What the call's last line changed is sent before the next line is announced. Before a
+            // call's first line there are only its parameters, which go with that first line.
+            if (frame.Line != 0) WriteChanges(frame);
             frame.Line = line;
             last = frame;
-            Write("line", frame);
+            Write("@line_started", line.ToString());
+            WriteChanges(frame);
         }
     }
 
@@ -96,20 +98,21 @@ public static class Trace
         current = frame.Parent;
         last = null;
         if (Off || frame.Changes.Count == 0) return;
-        // No later line of this call can carry what its last line changed.
-        lock (Lock) Write("variables", frame);
+        // What the call's last line changed is sent before the function returns.
+        lock (Lock) WriteChanges(frame);
     }
 
-    static void Write(string type, Frame frame)
+    static void WriteChanges(Frame frame)
     {
-        var text = new StringBuilder($"@{type}\t{frame.Line}\t{{\"depth\":{frame.Depth}");
-        if (frame.Changes.Count > 0)
-        {
-            text.Append(",\"variables\":{").AppendJoin(',', frame.Changes.Select(v => $"{Format.Json(v.Key)}:{Format.Json(v.Value)}")).Append('}');
-            frame.Changes.Clear();
-        }
-        Out!.WriteLine(text.Append('}'));
+        foreach (var (name, value) in frame.Changes) Write("@variable_changed", frame.Line.ToString(), name, value);
+        frame.Changes.Clear();
     }
+
+    static void Write(params string[] fields) => Out!.WriteLine(string.Join('\t', fields.Select(Escape)));
+
+    // A tab or a new line inside a field would split it, so each is written as two characters.
+    static string Escape(string field) =>
+        field.Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\n", "\\n").Replace("\r", "\\r");
 
     // The interop layer in the student's program has the same pipe open, and each of the two
     // writes whole lines one at a time, so the caller reads calls and events in the order they happened.

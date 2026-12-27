@@ -35,24 +35,32 @@ The script is for a caller on the other end of two named pipes.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the pipes' paths, and the program's library sends each call on the first pipe and reads the reply from the second.
 The program's output and exit code are its own.
 
-Before the program starts, `run-program.sh` sends the caller one event on the calls pipe, `@launched`, with the features this runner has.
-An event is one line: `@`, a type, a tab, a line number of the student's file, a tab and a JSON object.
+Before the program starts, `run-program.sh` sends the caller one event on the calls pipe, `@launched`, with each feature this runner has as a dotted name.
+An event is one line of fields with a tab between them, and the first field is `@` and the event's name.
 An event gets no reply.
+Inside a field, a tab is written `\t`, a new line `\n`, a carriage return `\r` and a backslash `\\`.
+
+```
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
+```
 
 ### Reporting each line (`executed_lines`)
 
-While the program runs, it sends the caller a `@line` event before each line of the student's file.
+While the program runs, it sends the caller these events about the student's file.
 The file is the last source file in the project, which is the file an F# program starts in.
 
 ```
-@line	12	{"depth":1,"variables":{"count":"1"}}
+@line_started	12
+@variable_changed	12	count	1
 ```
 
-- `depth` is the number of the student's functions and closures that are running.
-- `variables` holds the values changed since the last line of the same function call, each as text of at most 100 characters.
-  The key is left out when nothing changed.
-- When a function ends, a `@variables` event carries what its last line changed.
-- After 10,000 line events the program sends `@lines_stopped` and carries on without reporting.
+- `@line_started` and a line number says that the line is about to run.
+- `@variable_changed` has the line that made the change, the variable's name, and its value as text of at most 100 characters.
+  There is one event for each variable.
+- The changes a line made are sent before the next `@line_started` of the same function call, or before the function returns.
+  So when a line sets a variable from a function's result, the change arrives after the function's lines, and names the line that called it.
+- A function's parameters are sent straight after the `@line_started` of its first line, and name that line.
+- After 10,000 `@line_started` events the program sends `@lines_stopped` with the line, and carries on without reporting.
 
 .NET has no hook that reports each line, so `build-program.sh` rewrites the compiled program.
 `src/LineTrace.targets` adds a step to the build, straight after the compiler.

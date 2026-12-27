@@ -19,6 +19,10 @@ if [ "$#" -lt 1 ]; then
     exit 1
 fi
 
+if [ -n "${INTEROP_CALLS:-}" ]; then
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\n' > "${INTEROP_CALLS}"
+fi
+
 input_dir=$(realpath "${1%/}")
 
 project_file=$(find "${input_dir}" -maxdepth 1 -name '*.fsproj' | head -n 1)

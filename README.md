@@ -26,15 +26,16 @@ To run a solution's tests using a Docker container, follow these steps:
 
 ## Running a program
 
-`./bin/run-program.sh <input-directory>` builds the F# program in `<input-directory>` and runs it once.
+`./bin/build-program.sh <input-directory>` builds the F# program in `<input-directory>` once, and leaves it in the folder's `.build` folder.
 The folder holds a project file and the program's source files.
-The script copies the folder to the temporary folder, and builds and runs the program in that copy.
+If the program doesn't build, the compiler's errors go to standard error and the exit code is the build's.
+
+`./bin/run-program.sh <input-directory>` runs the built program once.
 The script is for a caller on the other end of two named pipes.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the pipes' paths, and the program's library sends each call on the first pipe and reads the reply from the second.
 The program's output and exit code are its own.
-If the program doesn't build, the compiler's errors go to standard error.
 
-`./bin/run-program-tests.sh` runs the program in `program-tests/` with a stand-in for the caller, and `./bin/run-tests-in-docker.sh` runs it in the image.
+`./bin/run-program-tests.sh` builds and runs the program in `program-tests/` with a stand-in for the caller, and `./bin/run-tests-in-docker.sh` runs it in the image.
 
 ### Scripts
 

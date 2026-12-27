@@ -1,5 +1,5 @@
 <Project>
-  <!-- bin/run-program.sh has MSBuild import this file into the student's project. It adds the runtime
+  <!-- bin/build-program.sh has MSBuild import this file into the student's project. It adds the runtime
        library as a reference, and rewrites the compiled assembly straight after the compiler has run. -->
   <ItemGroup>
     <Reference Include="LineTrace.Runtime" HintPath="$(MSBuildThisFileDirectory)LineTrace.Runtime.dll" />

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 
 # Synopsis:
-# Test bin/run-program.sh by running each program in program-tests/ with a stand-in for the caller.
+# Test bin/build-program.sh and bin/run-program.sh by building and running each program in program-tests/ with a stand-in for the caller.
 # The stand-in makes the two named pipes, answers every call with "ok" and a value of "true",
 # and keeps each line it receives, which includes the runner's events.
 
@@ -34,7 +34,7 @@ for test_dir in program-tests/*; do
     done &
     caller=$!
 
-    bin/run-program.sh "${work_dir}/program" > "${work_dir}/output.txt"
+    bin/build-program.sh "${work_dir}/program" && bin/run-program.sh "${work_dir}/program" > "${work_dir}/output.txt"
     program_exit_code=$?
 
     kill "${caller}"

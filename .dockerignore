@@ -1,5 +1,6 @@
 *
 !/bin/run.sh
+!/bin/build-program.sh
 !/bin/run-program.sh
 !/bin/build-shapes.sh
 !/shapes

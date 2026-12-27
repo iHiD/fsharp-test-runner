@@ -27,7 +27,7 @@ docker run \
     --entrypoint /opt/test-runner/bin/run-tests.sh \
     exercism/fsharp-test-runner
 
-# Run the tests of bin/run-program.sh in the same way
+# Run the tests of bin/build-program.sh and bin/run-program.sh in the same way
 docker run \
     --rm \
     --network none \

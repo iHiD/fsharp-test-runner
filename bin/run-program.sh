@@ -12,6 +12,9 @@
 
 # Output:
 # The program's own output and exit code.
+# The script and the program also send events to the caller on the calls pipe. The first is
+# "launched", which lists the runner's features. The program then sends "line_started" before each
+# line of the student's file that it runs, and "variable_changed" for each variable a line changed.
 
 # Example:
 # ./bin/run-program.sh path/to/program/folder/
@@ -30,6 +33,11 @@ program="${input_dir}/.build/bin/${project_name}/debug/${project_name}.dll"
 if [ ! -f "${program}" ]; then
     echo "No built program found in ${input_dir}. Run bin/build-program.sh first." >&2
     exit 1
+fi
+
+# The caller learns what this runner can do before the program starts.
+if [ -n "${INTEROP_CALLS}" ]; then
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
 fi
 
 cd "${input_dir}" || exit 1

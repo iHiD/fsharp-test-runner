@@ -1,0 +1,52 @@
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
+@line_started	9
+@variable_changed	9	robot	{ Name = "Robbie" Steps = 0 }
+@line_started	10
+@variable_changed	10	turns	[]
+@line_started	12
+@line_started	13
+@line_started	4
+@variable_changed	4	robot	{ Name = "Robbie" Steps = 0 }
+@variable_changed	4	distance	2
+@line_started	5
+program_started	0
+move	5
+@line_started	4
+@line_started	5
+move	5
+@line_started	4
+@line_started	7
+@variable_changed	13	robot	{ Name = "Robbie" Steps = 2 }
+@line_started	14
+turn_left	14
+@line_started	15
+@variable_changed	15	turns	["left"]
+@line_started	12
+@line_started	13
+@line_started	4
+@variable_changed	4	robot	{ Name = "Robbie" Steps = 2 }
+@variable_changed	4	distance	2
+@line_started	5
+move	5
+@line_started	4
+@line_started	5
+move	5
+@line_started	4
+@line_started	7
+@variable_changed	13	robot	{ Name = "Robbie" Steps = 4 }
+@line_started	14
+turn_left	14
+@line_started	15
+@variable_changed	15	turns	["left"; "left"]
+@line_started	12
+@line_started	17
+@line_started	17
+@variable_changed	17	n	1
+@line_started	17
+@variable_changed	17	n	2
+@variable_changed	17	doubled	[2; 4]
+@line_started	18
+@variable_changed	18	total	6
+@line_started	19
+@variable_changed	19	label	"tab\\there"
+@line_started	20

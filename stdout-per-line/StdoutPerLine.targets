@@ -1,0 +1,6 @@
+<Project>
+  <!-- bin/build-program.sh imports this into the student's project. -->
+  <ItemGroup>
+    <Reference Include="$(MSBuildThisFileDirectory)StdoutPerLine.FSharp.dll" />
+  </ItemGroup>
+</Project>

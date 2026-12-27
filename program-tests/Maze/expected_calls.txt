@@ -1,4 +1,5 @@
 @launched	tests.results_per_test	tests.task_ids	programs.stdout
+@launched	tests.results_per_test	tests.task_ids	programs.stdout
 program_started	0
 move	1
 turn_left	2

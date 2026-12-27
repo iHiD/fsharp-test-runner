@@ -26,6 +26,7 @@ for test_dir in program-tests/*; do
     exec 3<>"${INTEROP_CALLS}" 4<>"${INTEROP_REPLIES}"
     while IFS= read -r call <&3; do
         printf '%s\n' "${call}" >> "${work_dir}/calls.txt"
+        case "${call}" in @*) continue ;; esac
         printf 'ok\ttrue\n' >&4
     done &
     caller=$!

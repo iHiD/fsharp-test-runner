@@ -1,9 +1,7 @@
-open Maze
+Maze.move ()
+Maze.turnLeft ()
 
-move ()
-turnLeft ()
-
-if canMove () then
-    move ()
+if Maze.canMove () then
+    Maze.move ()
 
 printfn "Finished"

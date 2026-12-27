@@ -1,7 +1,8 @@
-@launched	tests.results_per_test	tests.task_ids	programs.stdout
-@launched	tests.results_per_test	tests.task_ids	programs.stdout
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.stdout_per_line
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.stdout_per_line
 program_started	0
 move	1
 turn_left	2
 can_move	4
 move	5
+@stdout_written	7	Finished\n

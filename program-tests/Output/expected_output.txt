@@ -1,0 +1,4 @@
+Starting
+moved
+a	b\c
+3 moves

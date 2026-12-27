@@ -25,7 +25,7 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\n' >&9
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.stdout_per_line\n' >&9
 fi
 
 input_dir=$(realpath "${1%/}")
@@ -33,6 +33,10 @@ input_dir=$(realpath "${1%/}")
 project_file=$(find "${input_dir}" -maxdepth 1 -name '*.fsproj' | head -n 1)
 project_name=$(basename "${project_file}" .fsproj)
 program="${input_dir}/.build/bin/${project_name}/debug/${project_name}.dll"
+
+# The runtime calls this hook before the program starts. It sends each print with its line
+# (see docs/programs/stdout_per_line.md).
+export DOTNET_STARTUP_HOOKS=/opt/test-runner/stdout-per-line/StdoutPerLine.dll
 
 if [ ! -f "${program}" ]; then
     echo "No built program found in ${input_dir}. Run bin/build-program.sh first." >&2

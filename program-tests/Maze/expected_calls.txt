@@ -1,11 +1,11 @@
 @launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
-@line_started	3
+@line_started	1
 program_started	0
-move	3
+move	1
+@line_started	2
+turn_left	2
 @line_started	4
-turn_left	4
-@line_started	6
-can_move	6
+can_move	4
+@line_started	5
+move	5
 @line_started	7
-move	7
-@line_started	9

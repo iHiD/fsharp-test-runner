@@ -1,10 +1,8 @@
-open Maze
-
 type Robot = { Name: string; Steps: int }
 
 let walk robot distance =
     for _ in 1..distance do
-        move ()
+        Maze.move ()
 
     { robot with Steps = robot.Steps + distance }
 
@@ -13,7 +11,7 @@ let turns = ResizeArray<string>()
 
 while robot.Steps < 3 do
     robot <- walk robot 2
-    turnLeft ()
+    Maze.turnLeft ()
     turns.Add "left"
 
 let doubled = [ 1; 2 ] |> List.map (fun n -> n * 2)

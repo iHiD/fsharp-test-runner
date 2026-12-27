@@ -33,9 +33,46 @@ If the program doesn't build, the compiler's errors go to standard error and the
 `./bin/run-program.sh <input-directory>` runs the built program once.
 The script is for a caller on the other end of two named pipes.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the pipes' paths, and the program's library sends each call on the first pipe and reads the reply from the second.
-The program's output and exit code are its own.
+The program's output, error output and exit code are its own.
 
-`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids` and `programs.stdout`, separated by tabs.
+`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout` and `programs.structured_errors`, separated by tabs.
+
+### Errors (`programs.structured_errors`)
+
+When the program doesn't build, `bin/build-program.sh` sends an `@error_raised` event for each error.
+When the program stops with an exception that nothing caught, `bin/run-program.sh` sends one.
+The event's fields are the kind, the line, the type and the message, then pairs of a name and a value.
+Each field is escaped, so a tab is written `\t`, a new line `\n` and a backslash `\\`.
+
+| Field | Build error | Exception |
+|---|---|---|
+| kind | `compile` | `runtime` |
+| line | The line the compiler names | The innermost line of `Program.fs` in the stack trace, or empty |
+| type | The compiler's code, such as `FS0039` | The exception's type, such as `System.ArgumentException` |
+| message | The compiler's message | The exception's message, with any inner exception after it |
+| `file` | The file the compiler names | `Program.fs`, when the line is known |
+| `start_column` | The column the compiler names, counted from 1 | Not sent |
+| `raw` | The line MSBuild printed for this error | The exception and its stack trace, as .NET printed them |
+
+After an exception, the script sends an `@error_frame_added` event for each place in `Program.fs` in the stack trace, innermost first.
+Its fields are the line, the file and the function.
+The file's top-level code is the function `main`.
+
+```
+@error_raised	compile	2	FS0039	The value, constructor, namespace or type 'jump' is not defined.	file	Program.fs	start_column	6	raw	Program.fs(2,6): error FS0039: ...
+@error_raised	compile	3	FS0001	This expression was expected to have type     'int'     but here has type     'string'	file	Program.fs	start_column	18	raw	Program.fs(3,18): error FS0001: ...
+```
+
+```
+@error_raised	runtime	2	System.ArgumentException	The index was outside the range of elements in the list. (Parameter 'index')	file	Program.fs	raw	Unhandled exception. ...
+@error_frame_added	2	Program.fs	first
+@error_frame_added	5	Program.fs	count
+@error_frame_added	8	Program.fs	main
+```
+
+[bin/program_errors.awk](bin/program_errors.awk) reads the errors from MSBuild's error lines and from the stack trace that .NET prints.
+Paths in `raw` leave out the folder the program is in.
+A program that the caller stops, or that its library stops after a failed call, sends no error.
 
 `./bin/run-program-tests.sh` builds and runs the program in `program-tests/` with a stand-in for the caller, and `./bin/run-tests-in-docker.sh` runs it in the image.
 

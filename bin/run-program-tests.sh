@@ -4,6 +4,7 @@
 # Test bin/build-program.sh and bin/run-program.sh by building and running each program in program-tests/ with a stand-in for the caller.
 # The stand-in makes the two named pipes, answers every call with "ok" and a value of "true",
 # and keeps each line it receives.
+# A program with an expected_exit_code.txt file must stop with that code, from its build or its run.
 
 # Output:
 # Outputs the diff of the expected calls and output against the actual ones.
@@ -25,6 +26,7 @@ for test_dir in program-tests/*; do
     # Both pipes are opened for reading and writing, so neither open waits for the program.
     exec 3<>"${INTEROP_CALLS}" 4<>"${INTEROP_REPLIES}"
     while IFS= read -r call <&3; do
+        [ "${call}" = "end" ] && break
         printf '%s\n' "${call}" >> "${work_dir}/calls.txt"
         case "${call}" in @*) continue ;; esac
         printf 'ok\ttrue\n' >&4
@@ -34,14 +36,22 @@ for test_dir in program-tests/*; do
     bin/build-program.sh "${work_dir}/program" && bin/run-program.sh "${work_dir}/program" > "${work_dir}/output.txt"
     program_exit_code=$?
 
-    kill "${caller}"
+    # The stand-in reads every line the scripts sent before this one, then stops.
+    echo "end" >&3
+    wait "${caller}"
     exec 3>&- 4>&-
 
     echo "${test_dir_name}: comparing the calls and the output to the expected ones"
     diff "${work_dir}/calls.txt" "${test_dir}/expected_calls.txt" || exit_code=1
-    diff "${work_dir}/output.txt" "${test_dir}/expected_output.txt" || exit_code=1
+    if [ -f "${test_dir}/expected_output.txt" ]; then
+        diff "${work_dir}/output.txt" "${test_dir}/expected_output.txt" || exit_code=1
+    fi
 
-    if [ "${program_exit_code}" -ne 0 ]; then
+    expected_exit_code=0
+    if [ -f "${test_dir}/expected_exit_code.txt" ]; then
+        expected_exit_code=$(cat "${test_dir}/expected_exit_code.txt")
+    fi
+    if [ "${program_exit_code}" -ne "${expected_exit_code}" ]; then
         echo "${test_dir_name}: the program exited with ${program_exit_code}"
         exit_code=1
     fi

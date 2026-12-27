@@ -1,0 +1,5 @@
+program_started	0
+move	1
+turn_left	2
+can_move	4
+move	5

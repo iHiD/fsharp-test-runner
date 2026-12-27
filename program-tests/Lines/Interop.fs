@@ -13,12 +13,24 @@ let private callerLine () =
     |> Option.map (fun frame -> frame.GetFileLineNumber())
     |> Option.defaultValue 0
 
+// A tab or a new line inside a field would end the field or the line.
+let private escape (field: string) =
+    field.Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\n", "\\n").Replace("\r", "\\r")
+
+let private unescape (field: string) =
+    Text.RegularExpressions.Regex.Replace(field, @"\\(.)", fun found ->
+        match found.Groups.[1].Value with
+        | "t" -> "\t"
+        | "n" -> "\n"
+        | "r" -> "\r"
+        | other -> other)
+
 let private send (name: string) (line: int) (args: string list) =
-    calls.WriteLine(String.Join("\t", name :: string line :: args))
+    calls.WriteLine(String.Join("\t", name :: string line :: List.map escape args))
 
     let reply = (replies.ReadLine() |> Option.ofObj |> Option.defaultValue "").Split('\t', 2)
     if reply.[0] <> "ok" then exit 1
-    if reply.Length > 1 then reply.[1] else ""
+    if reply.Length > 1 then unescape reply.[1] else ""
 
 send "program_started" 0 [] |> ignore
 

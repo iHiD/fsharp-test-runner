@@ -1,5 +1,5 @@
 program_started	0
-move	3
-turn_left	4
-can_move	6
-move	7
+move	1
+turn_left	2
+can_move	4
+move	5

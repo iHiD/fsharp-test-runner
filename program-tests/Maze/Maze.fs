@@ -1,3 +1,4 @@
+[<RequireQualifiedAccess>]
 module Maze
 
 let move () = Interop.exec "move" [] |> ignore

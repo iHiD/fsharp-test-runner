@@ -23,7 +23,7 @@ fi
 runner_dir=$(cd "$(dirname "$0")/.." && pwd)
 
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\n' > "${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n' > "${INTEROP_CALLS}"
 fi
 
 input_dir=$(realpath "${1%/}")
@@ -46,6 +46,7 @@ build_output=$(dotnet msbuild "${project_file}" \
     -property:RestoreSources=/root/.nuget/packages/ \
     -property:ArtifactsPath="${input_dir}/.build" \
     -property:Configuration=debug \
+    -property:CustomBeforeMicrosoftCommonTargets=/opt/test-runner/stdout-per-line/StdoutPerLine.targets \
     -verbosity:quiet \
     -nologo \
     -nodeReuse:false \

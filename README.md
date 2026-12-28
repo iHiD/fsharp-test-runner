@@ -35,10 +35,13 @@ The script is for a caller on the other end of two named pipes.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the pipes' paths, and the program's library sends each call on the first pipe and reads the reply from the second.
 The program's output, error output and exit code are its own.
 
-`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout`, `programs.executed_lines` and `programs.structured_errors`, separated by tabs.
+`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout`, `programs.executed_lines`, `programs.structured_errors` and `programs.stdout_per_line`, separated by tabs.
 An event is one line of fields with a tab between them, and the first field is `@` and the event's name.
 An event gets no reply.
 Inside a field, a tab is written `\t`, a new line `\n`, a carriage return `\r` and a backslash `\\`.
+
+With `programs.stdout_per_line`, the program sends an event for each print, with the line of `Program.fs` that printed it.
+[docs/programs/stdout_per_line.md](docs/programs/stdout_per_line.md) describes the events.
 
 ### Errors (`programs.structured_errors`)
 
@@ -76,10 +79,6 @@ The file's top-level code is the function `main`.
 [bin/program_errors.awk](bin/program_errors.awk) reads the errors from MSBuild's error lines and from the stack trace that .NET prints.
 Paths in `raw` leave out the folder the program is in.
 A program that the caller stops, or that its library stops after a failed call, sends no error.
-
-```
-@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
-```
 
 ### Reporting each line (`executed_lines`)
 

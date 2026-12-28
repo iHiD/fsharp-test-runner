@@ -4,6 +4,9 @@
 !/bin/program_errors.awk
 !/bin/run-program.sh
 !/bin/build-shapes.sh
+!/stdout-per-line
+/stdout-per-line/**/bin
+/stdout-per-line/**/obj
 !/shapes
 !/src/Exercism.TestRunner.FSharp
 /src/Exercism.TestRunner.FSharp/bin

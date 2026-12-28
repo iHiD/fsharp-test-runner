@@ -63,6 +63,13 @@ RUN dotnet restore --arch $TARGETARCH
 COPY src/Exercism.TestRunner.FSharp/ ./
 RUN dotnet publish --arch $TARGETARCH --output /opt/test-runner --no-restore
 
+# Build the startup hook that sends each print with its line, and the printf functions that the
+# student's program uses in place of FSharp.Core's (see docs/programs/stdout_per_line.md).
+COPY stdout-per-line/ /stdout-per-line/
+RUN dotnet build /stdout-per-line/StartupHook --configuration release --output /opt/stdout-per-line && \
+    dotnet build /stdout-per-line/FSharp --configuration release --output /opt/stdout-per-line && \
+    cp /stdout-per-line/StdoutPerLine.targets /opt/stdout-per-line/
+
 # ReadyToRun needs the runtime packs and the ReadyToRun compiler, and the native
 # compiler needs the NativeAOT compiler and the F# compiler library. Only the builds
 # use them. Removing them keeps them out of the runtime image. The ReadyToRun compiler
@@ -100,5 +107,7 @@ RUN --mount=type=bind,source=shapes,target=/tmp/shapes \
     --mount=type=bind,source=bin/build-shapes.sh,target=/tmp/build-shapes.sh \
     --mount=type=bind,from=build,source=/opt/crossgen2,target=/tmp/crossgen2 \
     cp -R /tmp/shapes shapes && sh /tmp/build-shapes.sh
+
+COPY --from=build /opt/stdout-per-line/ stdout-per-line/
 
 ENTRYPOINT ["sh", "/opt/test-runner/bin/run.sh"]

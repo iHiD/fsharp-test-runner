@@ -1,5 +1,5 @@
-@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors
-@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors	programs.stdout_per_line
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors	programs.stdout_per_line
 @line_started	9
 @variable_changed	9	robot	{ Name = "Robbie" Steps = 0 }
 @line_started	10
@@ -51,3 +51,4 @@ turn_left	14
 @line_started	19
 @variable_changed	19	label	"tab\\there"
 @line_started	20
+@stdout_written	20	Robbie took 4 steps and 2 turns, and the total is 6\n

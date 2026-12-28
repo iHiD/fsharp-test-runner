@@ -44,6 +44,15 @@ WORKDIR /compiler
 COPY src/Exercism.TestRunner.FSharp.Compiler/ ./
 RUN dotnet fsi rd.fsx > rd.xml && dotnet publish --arch $TARGETARCH --output /opt/fsc-native
 
+# Build the two parts that trace a program line by line for bin/run-program.sh: the tool that rewrites
+# a compiled program, and the library that the rewritten program calls.
+WORKDIR /line-trace
+COPY src/LineTrace.Runtime/ LineTrace.Runtime/
+COPY src/LineTrace.Rewriter/ LineTrace.Rewriter/
+RUN dotnet build LineTrace.Runtime --configuration release --output /opt/line-trace && \
+    dotnet build LineTrace.Rewriter --configuration release --output /opt/line-trace
+COPY src/LineTrace.targets /opt/line-trace/
+
 WORKDIR /app
 
 # Copy fsproj and restore as distinct layers.
@@ -80,6 +89,7 @@ COPY --from=build /opt/test-runner/ .
 COPY bin/run.sh bin/run.sh
 COPY bin/build-program.sh bin/build-program.sh
 COPY bin/run-program.sh bin/run-program.sh
+COPY --from=build /opt/line-trace/ line-trace/
 COPY --from=build /opt/fsc-native/fsc-native bin/fsc-native
 
 # Build a template project for each known project shape, for the runner's fast path.

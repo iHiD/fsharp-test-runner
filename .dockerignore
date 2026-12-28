@@ -10,3 +10,10 @@
 !/src/Exercism.TestRunner.FSharp.Compiler
 /src/Exercism.TestRunner.FSharp.Compiler/bin
 /src/Exercism.TestRunner.FSharp.Compiler/obj
+!/src/LineTrace.Rewriter
+/src/LineTrace.Rewriter/bin
+/src/LineTrace.Rewriter/obj
+!/src/LineTrace.Runtime
+/src/LineTrace.Runtime/bin
+/src/LineTrace.Runtime/obj
+!/src/LineTrace.targets

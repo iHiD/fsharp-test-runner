@@ -8,6 +8,7 @@
 
 # Output:
 # Nothing if the program builds. The built program is left in the folder's .build folder.
+# It is rewritten so that it reports each line of the student's file as it runs (see src/LineTrace.targets).
 # If the program doesn't build, the compiler's errors go to standard error and the exit code
 # is the build's.
 
@@ -20,7 +21,7 @@ if [ "$#" -lt 1 ]; then
 fi
 
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\n' > "${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
 fi
 
 input_dir=$(realpath "${1%/}")
@@ -34,8 +35,12 @@ fi
 # The build is a debug build, so that a stack trace gives the line numbers of the program's files.
 # The packages come from the folder that the image fills, because a run has no network.
 # MSBuild keeps no worker process alive afterwards, so no process outlives this script.
+# This file has MSBuild rewrite the compiled program, so that the program tells the caller each line it runs.
+line_trace="$(dirname "$(realpath "$0")")/../line-trace/LineTrace.targets"
+
 build_output=$(dotnet msbuild "${project_file}" \
     -restore \
+    -property:CustomAfterMicrosoftCommonTargets="${line_trace}" \
     -property:RestoreSources=/root/.nuget/packages/ \
     -property:ArtifactsPath="${input_dir}/.build" \
     -property:Configuration=debug \

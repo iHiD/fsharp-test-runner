@@ -10,7 +10,7 @@
 # Nothing if the program builds. The built program is left in the folder's .build folder.
 # It is rewritten so that it reports each line of the student's file as it runs (see src/LineTrace.targets).
 # If the program doesn't build, the compiler's errors go to standard error and the exit code
-# is the build's.
+# is the build's. The script also sends an error_raised event to the caller for each error.
 
 # Example:
 # ./bin/build-program.sh path/to/program/folder/
@@ -20,8 +20,10 @@ if [ "$#" -lt 1 ]; then
     exit 1
 fi
 
+runner_dir=$(cd "$(dirname "$0")/.." && pwd)
+
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\n' > "${INTEROP_CALLS}"
 fi
 
 input_dir=$(realpath "${1%/}")
@@ -52,7 +54,12 @@ build_exit_code=$?
 
 if [ "${build_exit_code}" -ne 0 ]; then
     # The compiler joins the lines of a long message with a control character, which becomes a space here.
-    printf '%s\n' "${build_output}" | tr '\035' ' ' >&2
+    build_output=$(printf '%s\n' "${build_output}" | tr '\035' ' ')
+    printf '%s\n' "${build_output}" >&2
+    if [ -n "${INTEROP_CALLS:-}" ]; then
+        printf '%s\n' "${build_output}" | sed "s|${input_dir}/||g" |
+            awk -v mode=compile -v entry=Program.fs -f "${runner_dir}/bin/program_errors.awk" > "${INTEROP_CALLS}"
+    fi
 fi
 
 exit "${build_exit_code}"

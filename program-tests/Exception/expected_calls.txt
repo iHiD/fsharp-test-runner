@@ -1,0 +1,14 @@
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors
+@line_started	7
+program_started	0
+move	7
+@line_started	8
+@line_started	5
+@variable_changed	5	steps	[1; 2]
+@line_started	2
+@variable_changed	2	steps	[1; 2]
+@error_raised	runtime	2	System.ArgumentException	The index was outside the range of elements in the list. (Parameter 'index')	file	Program.fs	raw	Unhandled exception. System.ArgumentException: The index was outside the range of elements in the list. (Parameter 'index')\n   at Microsoft.FSharp.Collections.ListModule.Item[T](Int32 index, FSharpList`1 list) in /__w/1/s/src/fsharp/src/FSharp.Core/list.fs:line 188\n   at Program.first(FSharpList`1 steps) in Program.fs:line 2\n   at Program.count(FSharpList`1 steps) in Program.fs:line 5\n   at <StartupCode$Exception>.$Program.main@() in Program.fs:line 8
+@error_frame_added	2	Program.fs	first
+@error_frame_added	5	Program.fs	count
+@error_frame_added	8	Program.fs	main
